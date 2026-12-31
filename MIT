@@ -1,0 +1,41 @@
+#### 2. `flashcards.py`
+```python
+import random
+import sys
+from pathlib import Path
+
+
+def load_cards(filepath: str) -> list[tuple[str, str]]:
+    text = Path(filepath).read_text(encoding="utf-8")
+    cards = []
+    for block in text.strip().split("\n\n"):
+        lines = [line.strip() for line in block.splitlines() if line.strip()]
+        q = next((l[2:].strip() for l in lines if l.startswith("Q:")), None)
+        a = next((l[2:].strip() for l in lines if l.startswith("A:")), None)
+        if q and a:
+            cards.append((q, a))
+    return cards
+
+
+def run_quiz(cards: list[tuple[str, str]]) -> None:
+    random.shuffle(cards)
+    score = 0
+    for i, (question, answer) in enumerate(cards, 1):
+        print(f"\n[{i}/{len(cards)}] {question}")
+        input("Press Enter to show answer...")
+        print(f"-> {answer}")
+        mark = input("Did you know it? (y/n): ").strip().lower()
+        if mark == "y":
+            score += 1
+    print(f"\nDone! Score: {score}/{len(cards)}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        print("Usage: python flashcards.py <path-to-markdown-file>")
+        sys.exit(1)
+    flashcards = load_cards(sys.argv[1])
+    if not flashcards:
+        print("No valid Q:/A: cards found.")
+        sys.exit(1)
+    run_quiz(flashcards)
